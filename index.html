@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>মেস ম্যানেজমেন্ট</title>
+<style>
+:root{--navy:#0e1a33;--brass:#a77d2e;--brassd:#8a6620;--ink:#1d2433;--muted:#6b7385;--line:#dfe3ec;--soft:#f5f6fa;--ok:#1f7a4d;--bad:#a32626}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans Bengali','Kalpurush','Nirmala UI','Segoe UI',Arial,sans-serif;background:#f1f3f8;color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header.top{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:3px solid var(--brass)}
+header.top b{font-size:18px;display:block}
+header.top small{color:#b9c2d6;font-size:12px}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+h2{font-size:20px;color:var(--navy);margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 4px 18px rgba(14,26,51,.06)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media(min-width:720px){.cards{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--brass);border-radius:8px;padding:14px}
+.card small{color:var(--muted);display:block;font-size:13px}
+.card b{font-size:24px;color:var(--navy)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+.btn{font:inherit;padding:10px 16px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn:hover{background:var(--navy);color:#fff}
+.btn.gold{background:var(--brass);border-color:var(--brass);color:#fff;font-weight:600}
+.btn.gold:hover{background:var(--brassd)}
+.btn.red{border-color:var(--bad);color:var(--bad)}
+.btn.red:hover{background:var(--bad);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.bar .grow{flex:1;min-width:140px}
+.en-row{display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;padding:10px;margin-bottom:8px;background:var(--soft);border-radius:6px}
+.en-row select{grid-column:1/-1}
+.en-row.dup{outline:2px solid var(--bad)}
+@media(min-width:720px){.en-row{grid-template-columns:2fr 1fr 1fr 40px}.en-row select{grid-column:auto}}
+.x{border:1px solid var(--line);background:#fff;color:var(--bad);border-radius:6px;cursor:pointer;font:inherit;padding:6px 10px}
+.x:hover{background:var(--bad);color:#fff}
+.foot{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.tot{display:flex;gap:22px}.tot small{display:block;color:var(--muted);font-size:13px}.tot b{font-size:20px;color:var(--navy)}
+.msg{display:none;padding:11px 13px;border-radius:6px;border-left:4px solid;margin-bottom:12px;font-size:14px}
+.msg.ok{display:block;background:#eef8f2;border-color:var(--ok);color:#14513a}
+.msg.err{display:block;background:#fdf2f2;border-color:var(--bad);color:#7a1b1b}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs .btn.on{background:var(--navy);color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--navy);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;background:none;border:0;border-top:3px solid transparent;color:#b9c2d6;padding:13px 2px;font:inherit;font-size:13px;cursor:pointer}
+nav button.on{color:#fff;border-top-color:var(--brass)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;padding:10px 18px;border-radius:6px;font-size:14px;display:none;z-index:30}
+.rt th{background:var(--navy);color:#fff;border:1px solid #ccd;text-align:center;font-size:13px}
+.rt td{border:1px solid #ccd;text-align:center}
+.rt td.l{text-align:left}
+.rt tfoot th{background:#111827}
+.pc{text-align:center;margin-bottom:12px}.pc h3{font-size:22px;color:var(--navy)}.pc p{color:var(--muted)}
+.sign{display:flex;justify-content:space-between;margin-top:56px}
+.sign div{width:180px;text-align:center;border-top:1px solid #000;padding-top:4px;font-size:14px}
+.gen{font-size:9px;color:#a0a0a0;margin-bottom:4px}
+.warn{background:#fff8e6;border-left:4px solid var(--brass);padding:10px 12px;border-radius:6px;font-size:14px;margin-bottom:12px}
+@media print{
+ @page{size:A4;margin:10mm}
+ header.top,nav,.noprint,#toast{display:none!important}
+ body{background:#fff;padding:0}.wrap{max-width:none;padding:0}
+ .panel{border:0;box-shadow:none;padding:0}
+ .rt th{background:#eee!important;color:#000!important}.rt td,.rt th{border:1px solid #000;font-size:12px;padding:6px}
+ .rt tfoot th{background:#ddd!important}.pc h3,.pc p{color:#000}
+}
+</style>
+</head>
+<body>
+<header class="top"><b>মেস ম্যানেজমেন্ট</b><small>অফলাইনে চলে, ডেটা এই ফোনেই থাকে</small></header>
+<div class="wrap" id="view"></div>
+<div id="toast"></div>
+<nav>
+ <button data-p="dash" onclick="go('dash')">হোম</button>
+ <button data-p="entry" onclick="go('entry')">এন্ট্রি</button>
+ <button data-p="mem" onclick="go('mem')">সদস্য</button>
+ <button data-p="exp" onclick="go('exp')">খরচ</button>
+ <button data-p="rep" onclick="go('rep')">রিপোর্ট</button>
+ <button data-p="bak" onclick="go('bak')">ব্যাকআপ</button>
+</nav>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const BN='০১২৩৪৫৬৭৮৯';
+const bn=v=>String(v).replace(/\d/g,d=>BN[d]);
+const en=v=>String(v).replace(/[০-৯]/g,d=>BN.indexOf(d));
+const num=v=>{const n=Number(en(v).replace(',','.').trim());return isFinite(n)?n:0;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const fmtDate=s=>s?String(s).split('-').reverse().join('-'):'';
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600);}
+function msg(type,text){const b=$('msg');if(!b)return;b.className='msg'+(type?' '+type:'');b.textContent=text||'';}
+
+/* ---------- IndexedDB ---------- */
+let db;
+const STORES=['members','meals','deposits'];
+function openDB(){return new Promise((ok,fail)=>{const r=indexedDB.open('mess-offline',1);
+ r.onupgradeneeded=()=>{const d=r.result;STORES.forEach(s=>d.createObjectStore(s,{keyPath:'id',autoIncrement:true}));d.createObjectStore('kv');};
+ r.onsuccess=()=>{db=r.result;ok();};r.onerror=()=>fail(r.error);});}
+function tx(store,mode,fn){return new Promise((ok,fail)=>{const t=db.transaction(store,mode);const out=fn(t.objectStore(store));
+ t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:undefined);t.onerror=()=>fail(t.error);t.onabort=()=>fail(t.error);});}
+const dbAll=s=>tx(s,'readonly',o=>o.getAll());
+const dbPutMany=(s,a)=>tx(s,'readwrite',o=>{a.forEach(v=>o.put(v));});
+const dbDel=(s,id)=>tx(s,'readwrite',o=>o.delete(id));
+const dbClear=s=>tx(s,'readwrite',o=>o.clear());
+const kvGet=k=>tx('kv','readonly',o=>o.get(k));
+const kvSet=(k,v)=>tx('kv','readwrite',o=>o.put(v,k));
+
+const S={members:[],meals:[],deposits:[],expense:0,lastBackup:null};
+async function load(){
+ const r=await Promise.all(STORES.map(dbAll));[S.members,S.meals,S.deposits]=r;
+ S.expense=Number(await kvGet('expense'))||0;S.lastBackup=(await kvGet('lastBackup'))||null;}
+
+/* ---------- হিসাবের লজিক (report.gs এর হুবহু রূপ) ---------- */
+//#compute-start
+function compute(st){
+  const totalExpense=Number(st.expense||0);
+  let totalMeal=0;
+  st.meals.forEach(r=>{totalMeal+=Number(r.meal||0);});
+  const perMeal=totalMeal>0?totalExpense/totalMeal:0;
+  const map=new Map();
+  st.members.forEach(r=>{const code=r.code||r.name;const name=r.name||r.code;if(code&&!map.has(code))map.set(code,name||'Unknown');});
+  st.meals.forEach(r=>{if(r.code&&!map.has(r.code))map.set(r.code,r.name||'Unknown');});
+  st.deposits.forEach(r=>{if(r.code&&!map.has(r.code))map.set(r.code,r.name||'Unknown');});
+  const report=[];let tDep=0,tBill=0,tDue=0,tAdv=0,sl=1;
+  map.forEach((name,code)=>{
+    let meal=0;st.meals.forEach(r=>{if(r.code==code)meal+=Number(r.meal||0);});
+    const bill=meal*perMeal;
+    let dep=0;st.deposits.forEach(r=>{if(r.code==code)dep+=Number(r.amount||0);});
+    let due=0,adv=0;
+    if(bill>dep)due=bill-dep;else adv=dep-bill;
+    tDep+=dep;tBill+=bill;tDue+=due;tAdv+=adv;
+    report.push({sl:sl++,code:code,name:name,meal:meal,perMeal:perMeal.toFixed(2),totalBill:bill.toFixed(2),totalDeposit:dep.toFixed(2),due:due.toFixed(2),advance:adv.toFixed(2),comment:''});
+  });
+  return {report,summary:{totalMeal,perMeal:perMeal.toFixed(2),totalExpense:totalExpense.toFixed(2),totalDeposit:tDep.toFixed(2),totalBill:tBill.toFixed(2),totalDue:tDue.toFixed(2),totalAdvance:tAdv.toFixed(2)}};
+}
+//#compute-end
+
+/* ---------- navigation ---------- */
+let page='dash';
+function go(p){page=p;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+ $('view').innerHTML=PAGES[p]();(INIT[p]||function(){})();window.scrollTo(0,0);}
+
+/* ---------- হোম ---------- */
+function pDash(){
+ const tm=S.meals.reduce((a,r)=>a+r.meal,0),td=S.deposits.reduce((a,r)=>a+r.amount,0);
+ const old=!S.lastBackup||(Date.now()-S.lastBackup)>7*864e5;
+ const w=old?`<div class="warn">${S.lastBackup?'৭ দিনের বেশি হলো ব্যাকআপ নেওয়া হয়নি।':'এখনো কোনো ব্যাকআপ নেওয়া হয়নি।'} ফোন হারালে বা ব্রাউজারের ডেটা মুছলে সব হারাবে। <a href="#" onclick="go('bak');return false">ব্যাকআপ নিন</a></div>`:'';
+ const c=(t,v)=>`<div class="card"><small>${t}</small><b>${bn(v)}</b></div>`;
+ return `<h2>হোম</h2><p class="sub">সবকিছুর সারসংক্ষেপ</p>${w}
+ <div class="cards">${c('মোট সদস্য',S.members.length)}${c('মোট মিল',+tm.toFixed(2))}${c('মোট জমা',+td.toFixed(2))}${c('মোট খরচ',+S.expense.toFixed(2))}</div>`;
+}
+
+/* ---------- দৈনিক এন্ট্রি (মিল + জমা) ---------- */
+let hMode='meal';
+function pEntry(){return `<h2>দৈনিক এন্ট্রি</h2><p class="sub">একই ফর্মে মিল ও জমার টাকা লিখুন।</p>
+<div class="panel"><div id="msg" class="msg" role="status"></div>
+ <div class="bar"><div class="grow"><label for="enDate">তারিখ</label><input type="date" id="enDate"></div>
+ <button class="btn" onclick="enAll()">সব সদস্য যোগ করুন</button><button class="btn" onclick="enAdd()">+ সারি</button></div>
+ <div id="enRows"></div>
+ <div class="foot"><div class="tot"><div><small>সদস্য</small><b id="enC">০</b></div><div><small>মোট মিল</small><b id="enM">০</b></div><div><small>মোট জমা</small><b id="enD">০</b></div></div>
+ <button class="btn gold" onclick="enSave()">সব সেভ করুন</button></div></div>
+<div class="panel"><h2 style="font-size:17px">এন্ট্রির তালিকা</h2><p class="sub">ভুল হলে এখান থেকে মুছে আবার এন্ট্রি দিন।</p>
+ <div class="tabs"><button class="btn" id="tMeal" onclick="hSet('meal')">মিল</button><button class="btn" id="tDep" onclick="hSet('dep')">জমা</button></div>
+ <input id="hq" placeholder="নাম বা কোড দিয়ে খুঁজুন" oninput="hist()" style="margin-bottom:10px">
+ <div class="tw"><table><thead id="hHead"></thead><tbody id="hBody"></tbody></table></div></div>`;}
+function iEntry(){$('enDate').value=todayStr();enReset();hist();}
+function enOpts(){return '<option value="">সদস্য বাছুন</option>'+S.members.map(m=>`<option value="${esc(m.code)}">${esc(m.code)} - ${esc(m.name)}</option>`).join('');}
+function enAdd(code){
+ if(!S.members.length){msg('err','আগে "সদস্য" পেজে সদস্য যোগ করুন।');return;}
+ const d=document.createElement('div');d.className='en-row';
+ d.innerHTML=`<select class="enM" onchange="enCalc()">${enOpts()}</select><input class="enMeal" inputmode="decimal" placeholder="মিল" oninput="enCalc()"><input class="enDep" inputmode="decimal" placeholder="জমা (টাকা)" oninput="enCalc()"><button class="x" onclick="enDel(this)" aria-label="সারি মুছুন">✕</button>`;
+ $('enRows').appendChild(d);if(code!==undefined)d.querySelector('.enM').value=code;enCalc();}
+function enReset(){$('enRows').innerHTML='';enAdd();}
+function enAll(){if(!S.members.length){msg('err','কোনো সদস্য নেই।');return;}$('enRows').innerHTML='';S.members.forEach(m=>enAdd(m.code));msg('','');}
+function enDel(b){const r=$('enRows');if(r.children.length>1)b.closest('.en-row').remove();else{const w=r.firstElementChild;w.querySelector('.enM').value='';w.querySelector('.enMeal').value='';w.querySelector('.enDep').value='';}enCalc();}
+function enRowsData(){return [...document.querySelectorAll('.en-row')].map(r=>({el:r,code:r.querySelector('.enM').value,meal:num(r.querySelector('.enMeal').value),dep:num(r.querySelector('.enDep').value)}));}
+function enCalc(){let c=0,m=0,d=0;const seen={};
+ enRowsData().forEach(r=>{r.el.classList.toggle('dup',!!(r.code&&seen[r.code]));if(r.code)seen[r.code]=1;if(r.code&&(r.meal>0||r.dep>0))c++;m+=r.meal;d+=r.dep;});
+ $('enC').textContent=bn(c);$('enM').textContent=bn(+m.toFixed(2));$('enD').textContent=bn(+d.toFixed(2));}
+async function enSave(){
+ const date=$('enDate').value;if(!date){msg('err','তারিখ বাছুন।');return;}
+ const seen={},list=[];let dup=false,bad=false;
+ enRowsData().forEach(r=>{if(!r.code)return;if(r.meal<0||r.dep<0)bad=true;if(r.meal<=0&&r.dep<=0)return;if(seen[r.code])dup=true;seen[r.code]=1;list.push(r);});
+ if(bad){msg('err','মিল বা জমা ঋণাত্মক হতে পারবে না।');return;}
+ if(dup){msg('err','একই সদস্য একাধিক সারিতে আছে (লাল চিহ্নিত)। একটি সারি রাখুন।');return;}
+ if(!list.length){msg('err','অন্তত একজন সদস্যের মিল বা জমা লিখুন।');return;}
+ const keys=new Set(S.meals.map(m=>m.code+'|'+m.date));const nameOf=c=>(S.members.find(m=>m.code===c)||{}).name||'';
+ const meals=[],deps=[],skipped=[];
+ list.forEach(it=>{const nm=nameOf(it.code);
+  if(it.meal>0){if(keys.has(it.code+'|'+date))skipped.push(nm+' (মিল আগেই আছে)');else meals.push({code:it.code,name:nm,meal:it.meal,date:date});}
+  if(it.dep>0)deps.push({code:it.code,name:nm,amount:it.dep,date:date});});
+ try{await dbPutMany('meals',meals);await dbPutMany('deposits',deps);await load();}catch(e){msg('err','সেভ হয়নি: '+e.message);return;}
+ let t=bn(meals.length)+'টি মিল এবং '+bn(deps.length)+'টি জমা সেভ হয়েছে।';if(skipped.length)t+=' বাদ গেছে: '+skipped.join(', ')+'।';
+ enReset();hist();msg((meals.length||deps.length)?'ok':'err',t);}
+function hSet(m){hMode=m;hist();}
+function hist(){
+ const meal=hMode==='meal',q=($('hq')?$('hq').value:'').trim().toLowerCase();
+ $('tMeal').classList.toggle('on',meal);$('tDep').classList.toggle('on',!meal);
+ $('hHead').innerHTML=`<tr><th>কোড</th><th>নাম</th><th>${meal?'মিল':'টাকা'}</th><th>তারিখ</th><th></th></tr>`;
+ const src=(meal?S.meals:S.deposits).slice().reverse().filter(r=>!q||String(r.code).toLowerCase().includes(q)||String(r.name).toLowerCase().includes(q));
+ $('hBody').innerHTML=src.slice(0,100).map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${bn(meal?r.meal:r.amount)}</td><td>${bn(fmtDate(r.date))}</td><td><button class="x" onclick="hDel(${r.id})">মুছুন</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">কোনো এন্ট্রি নেই</td></tr>';}
+async function hDel(id){if(!confirm('এই এন্ট্রিটি মুছে ফেলবেন?'))return;await dbDel(hMode==='meal'?'meals':'deposits',id);await load();hist();toast('মুছে ফেলা হয়েছে');}
+
+/* ---------- সদস্য ---------- */
+function pMem(){return `<h2>সদস্য</h2><p class="sub">সদস্যের তালিকা এই ফোনে সংরক্ষিত থাকে।</p>
+<div class="panel"><div id="msg" class="msg" role="status"></div>
+ <div class="bar"><div class="grow"><label for="mN">নাম</label><input id="mN"></div><div class="grow"><label for="mC">কোড</label><input id="mC"></div><button class="btn gold" onclick="memAdd()">যোগ করুন</button></div>
+ <details><summary style="cursor:pointer;color:var(--navy)">একসাথে অনেক সদস্য যোগ করুন (Sheet থেকে কপি-পেস্ট)</summary>
+  <p class="sub" style="margin-top:8px">প্রতি লাইনে একজন: <b>নাম, কোড</b>। Google Sheet এর ID, Name, Code কলাম কপি করে সরাসরি পেস্ট করলেও চলবে।</p>
+  <textarea id="mB" rows="6" placeholder="সুমন, ১৪৭৯৯"></textarea><button class="btn" style="margin-top:8px" onclick="memBulk()">পেস্ট করা সদস্য যোগ করুন</button></details></div>
+<div class="panel"><input id="mQ" placeholder="নাম বা কোড দিয়ে খুঁজুন" oninput="memList()" style="margin-bottom:10px">
+ <div class="tw"><table><thead><tr><th>নং</th><th>নাম</th><th>কোড</th><th></th></tr></thead><tbody id="mL"></tbody></table></div></div>`;}
+function iMem(){memList();}
+function memList(){const q=($('mQ').value||'').trim().toLowerCase();
+ $('mL').innerHTML=S.members.map((m,i)=>({m,i})).filter(x=>!q||String(x.m.name).toLowerCase().includes(q)||String(x.m.code).toLowerCase().includes(q))
+ .map(x=>`<tr><td>${bn(x.i+1)}</td><td>${esc(x.m.name)}</td><td>${esc(x.m.code)}</td><td><button class="x" onclick="memDel(${x.m.id})">মুছুন</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">কোনো সদস্য নেই</td></tr>';}
+const haveCode=c=>S.members.some(m=>en(m.code)===en(c));
+async function memAdd(){const n=$('mN').value.trim(),c=$('mC').value.trim();
+ if(!n||!c){msg('err','নাম ও কোড দুটোই লিখুন।');return;}
+ if(haveCode(c)){msg('err','এই কোডে আগেই একজন সদস্য আছে।');return;}
+ await dbPutMany('members',[{name:n,code:c}]);await load();$('mN').value='';$('mC').value='';memList();msg('ok','সদস্য যোগ হয়েছে।');}
+async function memBulk(){
+ const add=[];let skip=0;const have=new Set(S.members.map(m=>en(m.code)));
+ $('mB').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
+  let p=l.split(/\t|,/).map(x=>x.trim()).filter(x=>x!=='');
+  if(p.length>=3&&/^[0-9০-৯]+$/.test(p[0]))p=p.slice(1);
+  if(p.length<2||/^(id|name)$/i.test(p[0])||/^code$/i.test(p[1])){skip++;return;}
+  const k=en(p[1]);if(have.has(k)){skip++;return;}have.add(k);add.push({name:p[0],code:p[1]});});
+ if(!add.length){msg('err','যোগ করার মতো নতুন সদস্য পাওয়া যায়নি।');return;}
+ await dbPutMany('members',add);await load();$('mB').value='';memList();msg('ok',bn(add.length)+' জন সদস্য যোগ হয়েছে'+(skip?', '+bn(skip)+'টি লাইন বাদ গেছে।':'।'));}
+async function memDel(id){if(!confirm('এই সদস্যকে মুছবেন? তার আগের মিল ও জমার এন্ট্রি থেকে যাবে।'))return;await dbDel('members',id);await load();memList();toast('সদস্য মুছে ফেলা হয়েছে');}
+
+/* ---------- খরচ ---------- */
+function pExp(){return `<h2>মোট খরচ</h2><p class="sub">পুরো মাসের মোট বাজার খরচ একবার বসান। নতুন করে সেভ করলে আগেরটা বদলে যায়।</p>
+<div class="panel"><div id="msg" class="msg"></div><div class="card" style="margin-bottom:14px"><small>বর্তমান মোট খরচ</small><b id="eCur">${bn(+S.expense.toFixed(2))}</b></div>
+ <label for="eIn">মোট খরচ (টাকা)</label><input id="eIn" inputmode="decimal" placeholder="যেমন ৪৫০০০">
+ <div class="bar" style="margin-top:12px"><button class="btn gold" onclick="expSave()">খরচ সেভ করুন</button><button class="btn red" onclick="expDel()">খরচ মুছুন</button></div></div>`;}
+async function expSave(){const v=num($('eIn').value);if(!($('eIn').value.trim())||v<0){msg('err','সঠিক পরিমাণ লিখুন।');return;}
+ await kvSet('expense',v);await load();$('eCur').textContent=bn(+S.expense.toFixed(2));$('eIn').value='';msg('ok','খরচ সেভ হয়েছে।');}
+async function expDel(){if(!confirm('মোট খরচ ০ করে দেবেন?'))return;await kvSet('expense',0);await load();$('eCur').textContent=bn(0);toast('খরচ মুছে ফেলা হয়েছে');}
+
+/* ---------- রিপোর্ট ---------- */
+function pRep(){return `<div class="noprint"><h2>মাসিক রিপোর্ট</h2><p class="sub">হিসাব সব এন্ট্রি ধরে হয়। তারিখ দিলে শুধু শিরোনামে লেখা আসবে।</p>
+<div class="bar"><div class="grow"><label for="fD">শুরুর তারিখ</label><input type="date" id="fD" oninput="repGen()"></div><div class="grow"><label for="tD">শেষের তারিখ</label><input type="date" id="tD" oninput="repGen()"></div>
+<button class="btn gold" onclick="window.print()">প্রিন্ট / PDF</button></div>
+<div class="cards" id="rCards"></div></div>
+<div class="panel" id="printArea">
+ <div class="gen">Generated by: NovaTon Tech</div>
+ <div class="pc"><h3>শিল্ড সিকিউরিটি সার্ভিস লিমিটেড</h3><p>পল্টন এরিয়া</p><h3 style="font-size:18px;margin-top:8px">মেস মাসিক রিপোর্ট</h3><p id="rDate"></p></div>
+ <div class="tw"><table class="rt"><thead><tr><th>ক্র</th><th>কোড</th><th>নাম</th><th>মোট মিল</th><th>প্রতি মিল</th><th>মোট বিল</th><th>মোট জমা</th><th>মেস পাওনা</th><th>মেস দেনা</th><th>স্বাক্ষর</th></tr></thead>
+ <tbody id="rRows"></tbody>
+ <tfoot><tr><th colspan="3">মোট</th><th id="fM"></th><th>-</th><th id="fB"></th><th id="fD2"></th><th id="fDue"></th><th id="fAdv"></th><th>-</th></tr></tfoot></table></div>
+ <div class="sign"><div>ম্যানেজার স্বাক্ষর</div><div>যাচাইকারীর স্বাক্ষর</div></div></div>`;}
+function iRep(){repGen();}
+function repGen(){
+ const r=compute(S),s=r.summary,f2=v=>bn(v);
+ $('rRows').innerHTML=r.report.map(x=>`<tr><td>${bn(x.sl)}</td><td>${esc(bn(x.code))}</td><td class="l">${esc(x.name)}</td><td>${bn(x.meal)}</td><td>${bn(x.perMeal)}</td><td>${bn(x.totalBill)}</td><td>${bn(x.totalDeposit)}</td><td>${bn(x.due)}</td><td>${bn(x.advance)}</td><td></td></tr>`).join('')||'<tr><td colspan="10" class="empty">কোনো ডেটা নেই</td></tr>';
+ $('fM').textContent=bn(s.totalMeal);$('fB').textContent=f2(s.totalBill);$('fD2').textContent=f2(s.totalDeposit);$('fDue').textContent=f2(s.totalDue);$('fAdv').textContent=f2(s.totalAdvance);
+ const c=(t,v)=>`<div class="card"><small>${t}</small><b>${bn(v)}</b></div>`;
+ $('rCards').innerHTML=c('মোট মিল',s.totalMeal)+c('প্রতি মিলের রেট',s.perMeal)+c('মোট খরচ',s.totalExpense)+c('মোট জমা',s.totalDeposit);
+ const a=$('fD').value,b=$('tD').value;
+ $('rDate').textContent=(a&&b)?bn(fmtDate(a))+' থেকে '+bn(fmtDate(b)):'সকল এন্ট্রি';}
+
+/* ---------- ব্যাকআপ ---------- */
+let installEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;const b=$('inst');if(b)b.style.display='inline-block';});
+function pBak(){const lb=S.lastBackup?bn(fmtDate(new Date(S.lastBackup).toISOString().slice(0,10))):'এখনো নেওয়া হয়নি';
+ return `<h2>ব্যাকআপ ও ব্যবস্থাপনা</h2><p class="sub">ডেটা শুধু এই ফোনের ব্রাউজারে থাকে। নিয়মিত ব্যাকআপ রাখুন।</p>
+<div class="panel"><p style="margin-bottom:12px">শেষ ব্যাকআপ: <b>${lb}</b><br>সদস্য ${bn(S.members.length)}, মিল এন্ট্রি ${bn(S.meals.length)}, জমা এন্ট্রি ${bn(S.deposits.length)}</p>
+ <div class="bar"><button class="btn gold" onclick="doBackup()">ব্যাকআপ ফাইল নামান</button>
+ <label class="btn" style="margin:0;cursor:pointer">ব্যাকআপ থেকে ফিরিয়ে আনুন<input type="file" accept=".json,application/json" onchange="restoreFile(this)" style="display:none"></label></div></div>
+<div class="panel"><h2 style="font-size:17px">নতুন মাস শুরু</h2><p class="sub">সব মিল, জমা ও খরচ মুছে যাবে। সদস্যরা থাকবে। মোছার আগে নিজে থেকে একটা ব্যাকআপ ফাইল নামবে।</p>
+ <button class="btn red" onclick="newMonth()">নতুন মাস শুরু করুন</button></div>
+<div class="panel"><h2 style="font-size:17px">ফোনে ইনস্টল</h2><p class="sub">Chrome এর মেনু থেকে "Add to Home screen" বা "Install app" বাছুন।</p>
+ <button class="btn" id="inst" style="display:${installEv?'inline-block':'none'}" onclick="doInstall()">অ্যাপ ইনস্টল করুন</button></div>`;}
+async function doBackup(){
+ const d={app:'mess-offline',v:1,at:new Date().toISOString(),members:S.members,meals:S.meals,deposits:S.deposits,expense:S.expense};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='mess-backup-'+todayStr()+'.json';
+ document.body.appendChild(a);a.click();const u=a.href;a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ S.lastBackup=Date.now();await kvSet('lastBackup',S.lastBackup);toast('ব্যাকআপ ফাইল নামানো হয়েছে');if(page==='bak')go('bak');}
+function restoreFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=async()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.members)||!Array.isArray(d.meals)||!Array.isArray(d.deposits))throw 0;
+  if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসানো হবে। চালিয়ে যাবেন?')){inp.value='';return;}
+  for(const s of STORES)await dbClear(s);
+  await dbPutMany('members',d.members);await dbPutMany('meals',d.meals);await dbPutMany('deposits',d.deposits);
+  await kvSet('expense',Number(d.expense)||0);await load();toast('ব্যাকআপ ফিরিয়ে আনা হয়েছে');go('dash');}
+  catch(e){alert('এটি সঠিক ব্যাকআপ ফাইল নয়।');}inp.value='';};r.readAsText(f);}
+async function newMonth(){
+ if(!confirm('সব মিল, জমা ও খরচ মুছে যাবে (সদস্য থাকবে)। আগে একটা ব্যাকআপ ফাইল নামবে। চালিয়ে যাবেন?'))return;
+ if(prompt('নিশ্চিত করতে TONMOY লিখুন')!=='TONMOY'){alert('বাতিল করা হয়েছে');return;}
+ await doBackup();await dbClear('meals');await dbClear('deposits');await kvSet('expense',0);await load();toast('নতুন মাস শুরু হয়েছে');go('dash');}
+function doInstall(){if(installEv){installEv.prompt();installEv=null;$('inst').style.display='none';}}
+
+const PAGES={dash:pDash,entry:pEntry,mem:pMem,exp:pExp,rep:pRep,bak:pBak};
+const INIT={entry:iEntry,mem:iMem,rep:iRep};
+
+(async()=>{
+ try{await openDB();await load();}
+ catch(e){document.body.innerHTML='<p style="padding:20px">ডেটাবেস চালু করা যায়নি। প্রাইভেট/ইনকগনিটো মোড বন্ধ করে আবার চেষ্টা করুন।</p>';return;}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ go('dash');
+})();
+</script>
+</body>
+</html>
