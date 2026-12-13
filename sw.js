@@ -1,4 +1,4 @@
-const CACHE = 'mess-offline-v2';
+const CACHE = 'mess-offline-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './owner.jpg'];
 
 self.addEventListener('install', e => {
