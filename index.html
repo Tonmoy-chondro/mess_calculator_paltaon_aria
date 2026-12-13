@@ -13,7 +13,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font-family:'Noto Sans Bengali','Kalpurush','Nirmala UI','Segoe UI',Arial,sans-serif;background:#f1f3f8;color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-header.top{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:3px solid var(--brass)}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:3px solid var(--brass)}
 header.top b{font-size:18px;display:block}
 header.top small{color:#b9c2d6;font-size:12px}
 .wrap{max-width:960px;margin:0 auto;padding:16px}
@@ -67,6 +67,14 @@ nav button.on{color:#fff;border-top-color:var(--brass)}
 .sign div{width:180px;text-align:center;border-top:1px solid #000;padding-top:4px;font-size:14px}
 .gen{font-size:9px;color:#a0a0a0;margin-bottom:4px}
 .warn{background:#fff8e6;border-left:4px solid var(--brass);padding:10px 12px;border-radius:6px;font-size:14px;margin-bottom:12px}
+.hb{background:none;border:1px solid #b9c2d6;color:#fff;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.hb:hover{background:#1b2a4a}
+.fld{margin-bottom:12px}
+.ab{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px;box-shadow:0 4px 18px rgba(14,26,51,.06)}
+.ab-h{background:var(--navy);color:#fff;display:flex;gap:16px;align-items:center;padding:16px;border-bottom:3px solid var(--brass)}
+.ab-h img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--brass);background:#fff;flex-shrink:0}
+.ab-h h2{color:#fff;font-size:20px;margin:0}.ab-h p{color:#c9d2e6;font-size:14px}.ab-h b{color:#e2c27a;font-size:15px}
+.ab-b{padding:6px 16px 10px}.ab-i{padding:10px 0}
+.ab-r{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.ab-r small{color:var(--muted);min-width:56px;font-size:14px}.ab-r a{color:var(--navy);word-break:break-all}
 @media print{
  @page{size:A4;margin:10mm}
  header.top,nav,.noprint,#toast{display:none!important}
@@ -78,7 +86,7 @@ nav button.on{color:#fff;border-top-color:var(--brass)}
 </style>
 </head>
 <body>
-<header class="top"><b>ACB Mess Calculator</b><small></small></header>
+<header class="top"><b>ACB Mess Calculator</b><button class="hb" onclick="go('about')">পরিচিতি</button></header>
 <div class="wrap" id="view"></div>
 <div id="toast"></div>
 <nav>
@@ -120,10 +128,11 @@ const dbClear=s=>tx(s,'readwrite',o=>o.clear());
 const kvGet=k=>tx('kv','readonly',o=>o.get(k));
 const kvSet=(k,v)=>tx('kv','readwrite',o=>o.put(v,k));
 
-const S={members:[],meals:[],deposits:[],expense:0,lastBackup:null};
+const S={members:[],meals:[],deposits:[],expense:0,lastBackup:null,about:{}};
 async function load(){
  const r=await Promise.all(STORES.map(dbAll));[S.members,S.meals,S.deposits]=r;
- S.expense=Number(await kvGet('expense'))||0;S.lastBackup=(await kvGet('lastBackup'))||null;}
+ S.expense=Number(await kvGet('expense'))||0;S.lastBackup=(await kvGet('lastBackup'))||null;
+ S.about=Object.assign({},ABOUT_DEF,(await kvGet('about'))||{});}
 
 /* ---------- হিসাবের লজিক (report.gs এর হুবহু রূপ) ---------- */
 //#compute-start
@@ -156,26 +165,57 @@ function go(p){page=p;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
  $('view').innerHTML=PAGES[p]();(INIT[p]||function(){})();window.scrollTo(0,0);}
 
+
+/* ---------- পরিচিতি (অ্যাপের ভেতর থেকেই বদলানো যায়) ---------- */
+const ABOUT_DEF={name:'',role:'',company:'NovaTon Tech',address:'',phone:'01903726564',link:'https://novatontech.github.io/',intro:'',photo:''};
+let abPending=null;
+function pAbout(){
+ const a=S.about,row=(l,v)=>v?`<div class="ab-r"><small>${l}</small><span>${v}</span></div>`:'';
+ const host=a.link.replace(/^https?:\/\//,'').replace(/\/$/,'');
+ return `<div class="ab"><div class="ab-h"><img id="abImg" src="${a.photo?esc(a.photo):'owner.jpg'}" alt="" width="88" height="88">
+ <div><h2>${esc(a.name||a.company)}</h2>${a.role?`<p>${esc(a.role)}</p>`:''}${a.name?`<b>${esc(a.company)}</b>`:''}</div></div>
+ <div class="ab-b">${a.intro?`<p class="ab-i">${esc(a.intro)}</p>`:''}${row('ঠিকানা',esc(a.address))}${row('ফোন',a.phone?`<a href="tel:${esc(a.phone)}">${bn(esc(a.phone))}</a>`:'')}${row('লিংক',a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(host)}</a>`:'')}</div></div>
+ <div id="abEdit"><button class="btn" onclick="abForm()">তথ্য বদলান</button></div>`;
+}
+function abForm(){
+ abPending=null;const a=S.about;
+ const f=(id,l,v)=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}"></div>`;
+ $('abEdit').innerHTML=`<div class="panel"><div id="msg" class="msg"></div>
+ ${f('aN','নাম',a.name)}${f('aR','পদবি',a.role)}${f('aC','প্রতিষ্ঠান',a.company)}${f('aA','ঠিকানা',a.address)}${f('aP','ফোন',a.phone)}${f('aL','লিংক',a.link)}
+ <div class="fld"><label for="aI">পরিচয়</label><textarea id="aI" rows="4">${esc(a.intro)}</textarea></div>
+ <div class="fld"><label for="aF">ছবি</label><input id="aF" type="file" accept="image/*" onchange="abPhoto(this)"></div>
+ <div class="bar"><button class="btn gold" onclick="abSave()">সেভ করুন</button><button class="btn" onclick="go('about')">বাতিল</button></div></div>`;}
+function abPhoto(inp){const f=inp.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+ img.onload=()=>{const side=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=320;
+  c.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)*0.15,side,side,0,0,320,320);
+  abPending=c.toDataURL('image/jpeg',0.82);$('abImg').src=abPending;URL.revokeObjectURL(u);};
+ img.onerror=()=>{URL.revokeObjectURL(u);msg('err','ছবিটি পড়া যায়নি।');};img.src=u;}
+async function abSave(){
+ let link=$('aL').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+ const a=Object.assign({},S.about,{name:$('aN').value.trim(),role:$('aR').value.trim(),company:$('aC').value.trim()||ABOUT_DEF.company,address:$('aA').value.trim(),phone:en($('aP').value.trim()),link:link,intro:$('aI').value.trim()});
+ if(abPending)a.photo=abPending;abPending=null;
+ await kvSet('about',a);await load();go('about');toast('সেভ হয়েছে');}
+
 /* ---------- হোম ---------- */
 function pDash(){
  const tm=S.meals.reduce((a,r)=>a+r.meal,0),td=S.deposits.reduce((a,r)=>a+r.amount,0);
  const old=!S.lastBackup||(Date.now()-S.lastBackup)>7*864e5;
- const w=old?`<div class="warn">${S.lastBackup?'৭ দিনের বেশি হলো ব্যাকআপ নেওয়া হয়নি।':'এখনো কোনো ব্যাকআপ নেওয়া হয়নি।'} ফোন হারালে বা ব্রাউজারের ডেটা মুছলে সব হারাবে। <a href="#" onclick="go('bak');return false">ব্যাকআপ নিন</a></div>`:'';
+ const w=old?`<div class="warn">${S.lastBackup?'৭ দিনের বেশি ব্যাকআপ নেই।':'ব্যাকআপ নেওয়া হয়নি।'} <a href="#" onclick="go('bak');return false">ব্যাকআপ নিন</a></div>`:'';
  const c=(t,v)=>`<div class="card"><small>${t}</small><b>${bn(v)}</b></div>`;
- return `<h2>হোম</h2><p class="sub">সবকিছুর সারসংক্ষেপ</p>${w}
+ return `${w}
  <div class="cards">${c('মোট সদস্য',S.members.length)}${c('মোট মিল',+tm.toFixed(2))}${c('মোট জমা',+td.toFixed(2))}${c('মোট খরচ',+S.expense.toFixed(2))}</div>`;
 }
 
 /* ---------- দৈনিক এন্ট্রি (মিল + জমা) ---------- */
 let hMode='meal';
-function pEntry(){return `<h2>দৈনিক এন্ট্রি</h2><p class="sub">একই ফর্মে মিল ও জমার টাকা লিখুন।</p>
+function pEntry(){return `<h2>দৈনিক এন্ট্রি</h2>
 <div class="panel"><div id="msg" class="msg" role="status"></div>
  <div class="bar"><div class="grow"><label for="enDate">তারিখ</label><input type="date" id="enDate"></div>
  <button class="btn" onclick="enAll()">সব সদস্য যোগ করুন</button><button class="btn" onclick="enAdd()">+ সারি</button></div>
  <div id="enRows"></div>
  <div class="foot"><div class="tot"><div><small>সদস্য</small><b id="enC">০</b></div><div><small>মোট মিল</small><b id="enM">০</b></div><div><small>মোট জমা</small><b id="enD">০</b></div></div>
  <button class="btn gold" onclick="enSave()">সব সেভ করুন</button></div></div>
-<div class="panel"><h2 style="font-size:17px">এন্ট্রির তালিকা</h2><p class="sub">ভুল হলে এখান থেকে মুছে আবার এন্ট্রি দিন।</p>
+<div class="panel"><h2 style="font-size:17px">এন্ট্রির তালিকা</h2>
  <div class="tabs"><button class="btn" id="tMeal" onclick="hSet('meal')">মিল</button><button class="btn" id="tDep" onclick="hSet('dep')">জমা</button></div>
  <input id="hq" placeholder="নাম বা কোড দিয়ে খুঁজুন" oninput="hist()" style="margin-bottom:10px">
  <div class="tw"><table><thead id="hHead"></thead><tbody id="hBody"></tbody></table></div></div>`;}
@@ -218,12 +258,12 @@ function hist(){
 async function hDel(id){if(!confirm('এই এন্ট্রিটি মুছে ফেলবেন?'))return;await dbDel(hMode==='meal'?'meals':'deposits',id);await load();hist();toast('মুছে ফেলা হয়েছে');}
 
 /* ---------- সদস্য ---------- */
-function pMem(){return `<h2>সদস্য</h2><p class="sub">সদস্যের তালিকা এই ফোনে সংরক্ষিত থাকে।</p>
+function pMem(){return `<h2>সদস্য</h2>
 <div class="panel"><div id="msg" class="msg" role="status"></div>
  <div class="bar"><div class="grow"><label for="mN">নাম</label><input id="mN"></div><div class="grow"><label for="mC">কোড</label><input id="mC"></div><button class="btn gold" onclick="memAdd()">যোগ করুন</button></div>
  <details><summary style="cursor:pointer;color:var(--navy)">একসাথে অনেক সদস্য যোগ করুন (Sheet থেকে কপি-পেস্ট)</summary>
-  <p class="sub" style="margin-top:8px">প্রতি লাইনে একজন: <b>নাম, কোড</b>। Google Sheet এর ID, Name, Code কলাম কপি করে সরাসরি পেস্ট করলেও চলবে।</p>
-  <textarea id="mB" rows="6" placeholder="সুমন, ১৪৭৯৯"></textarea><button class="btn" style="margin-top:8px" onclick="memBulk()">পেস্ট করা সদস্য যোগ করুন</button></details></div>
+  
+  <textarea id="mB" rows="6" placeholder="নাম, কোড (প্রতি লাইনে একজন)"></textarea><button class="btn" style="margin-top:8px" onclick="memBulk()">পেস্ট করা সদস্য যোগ করুন</button></details></div>
 <div class="panel"><input id="mQ" placeholder="নাম বা কোড দিয়ে খুঁজুন" oninput="memList()" style="margin-bottom:10px">
  <div class="tw"><table><thead><tr><th>নং</th><th>নাম</th><th>কোড</th><th></th></tr></thead><tbody id="mL"></tbody></table></div></div>`;}
 function iMem(){memList();}
@@ -247,7 +287,7 @@ async function memBulk(){
 async function memDel(id){if(!confirm('এই সদস্যকে মুছবেন? তার আগের মিল ও জমার এন্ট্রি থেকে যাবে।'))return;await dbDel('members',id);await load();memList();toast('সদস্য মুছে ফেলা হয়েছে');}
 
 /* ---------- খরচ ---------- */
-function pExp(){return `<h2>মোট খরচ</h2><p class="sub">পুরো মাসের মোট বাজার খরচ একবার বসান। নতুন করে সেভ করলে আগেরটা বদলে যায়।</p>
+function pExp(){return `<h2>মোট খরচ</h2>
 <div class="panel"><div id="msg" class="msg"></div><div class="card" style="margin-bottom:14px"><small>বর্তমান মোট খরচ</small><b id="eCur">${bn(+S.expense.toFixed(2))}</b></div>
  <label for="eIn">মোট খরচ (টাকা)</label><input id="eIn" inputmode="decimal" placeholder="যেমন ৪৫০০০">
  <div class="bar" style="margin-top:12px"><button class="btn gold" onclick="expSave()">খরচ সেভ করুন</button><button class="btn red" onclick="expDel()">খরচ মুছুন</button></div></div>`;}
@@ -256,7 +296,7 @@ async function expSave(){const v=num($('eIn').value);if(!($('eIn').value.trim())
 async function expDel(){if(!confirm('মোট খরচ ০ করে দেবেন?'))return;await kvSet('expense',0);await load();$('eCur').textContent=bn(0);toast('খরচ মুছে ফেলা হয়েছে');}
 
 /* ---------- রিপোর্ট ---------- */
-function pRep(){return `<div class="noprint"><h2>মাসিক রিপোর্ট</h2><p class="sub">হিসাব সব এন্ট্রি ধরে হয়। তারিখ দিলে শুধু শিরোনামে লেখা আসবে।</p>
+function pRep(){return `<div class="noprint"><h2>মাসিক রিপোর্ট</h2>
 <div class="bar"><div class="grow"><label for="fD">শুরুর তারিখ</label><input type="date" id="fD" oninput="repGen()"></div><div class="grow"><label for="tD">শেষের তারিখ</label><input type="date" id="tD" oninput="repGen()"></div>
 <button class="btn gold" onclick="window.print()">প্রিন্ট / PDF</button></div>
 <div class="cards" id="rCards"></div></div>
@@ -279,18 +319,17 @@ function repGen(){
 
 /* ---------- ব্যাকআপ ---------- */
 let installEv=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;const b=$('inst');if(b)b.style.display='inline-block';});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;const b=$('instP');if(b)b.style.display='block';});
 function pBak(){const lb=S.lastBackup?bn(fmtDate(new Date(S.lastBackup).toISOString().slice(0,10))):'এখনো নেওয়া হয়নি';
- return `<h2>ব্যাকআপ ও ব্যবস্থাপনা</h2><p class="sub">ডেটা শুধু এই ফোনের ব্রাউজারে থাকে। নিয়মিত ব্যাকআপ রাখুন।</p>
+ return `<h2>ব্যাকআপ ও ব্যবস্থাপনা</h2>
 <div class="panel"><p style="margin-bottom:12px">শেষ ব্যাকআপ: <b>${lb}</b><br>সদস্য ${bn(S.members.length)}, মিল এন্ট্রি ${bn(S.meals.length)}, জমা এন্ট্রি ${bn(S.deposits.length)}</p>
  <div class="bar"><button class="btn gold" onclick="doBackup()">ব্যাকআপ ফাইল নামান</button>
  <label class="btn" style="margin:0;cursor:pointer">ব্যাকআপ থেকে ফিরিয়ে আনুন<input type="file" accept=".json,application/json" onchange="restoreFile(this)" style="display:none"></label></div></div>
-<div class="panel"><h2 style="font-size:17px">নতুন মাস শুরু</h2><p class="sub">সব মিল, জমা ও খরচ মুছে যাবে। সদস্যরা থাকবে। মোছার আগে নিজে থেকে একটা ব্যাকআপ ফাইল নামবে।</p>
+<div class="panel"><h2 style="font-size:17px">নতুন মাস শুরু</h2>
  <button class="btn red" onclick="newMonth()">নতুন মাস শুরু করুন</button></div>
-<div class="panel"><h2 style="font-size:17px">ফোনে ইনস্টল</h2><p class="sub">Chrome এর মেনু থেকে "Add to Home screen" বা "Install app" বাছুন।</p>
- <button class="btn" id="inst" style="display:${installEv?'inline-block':'none'}" onclick="doInstall()">অ্যাপ ইনস্টল করুন</button></div>`;}
+<div class="panel" id="instP" style="display:${installEv?'block':'none'}"><button class="btn" onclick="doInstall()">অ্যাপ ইনস্টল করুন</button></div>`;}
 async function doBackup(){
- const d={app:'mess-offline',v:1,at:new Date().toISOString(),members:S.members,meals:S.meals,deposits:S.deposits,expense:S.expense};
+ const d={app:'mess-offline',v:1,at:new Date().toISOString(),members:S.members,meals:S.meals,deposits:S.deposits,expense:S.expense,about:S.about};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='mess-backup-'+todayStr()+'.json';
  document.body.appendChild(a);a.click();const u=a.href;a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
  S.lastBackup=Date.now();await kvSet('lastBackup',S.lastBackup);toast('ব্যাকআপ ফাইল নামানো হয়েছে');if(page==='bak')go('bak');}
@@ -299,15 +338,15 @@ function restoreFile(inp){const f=inp.files[0];if(!f)return;const r=new FileRead
   if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসানো হবে। চালিয়ে যাবেন?')){inp.value='';return;}
   for(const s of STORES)await dbClear(s);
   await dbPutMany('members',d.members);await dbPutMany('meals',d.meals);await dbPutMany('deposits',d.deposits);
-  await kvSet('expense',Number(d.expense)||0);await load();toast('ব্যাকআপ ফিরিয়ে আনা হয়েছে');go('dash');}
+  await kvSet('expense',Number(d.expense)||0);if(d.about&&typeof d.about==='object')await kvSet('about',d.about);await load();toast('ব্যাকআপ ফিরিয়ে আনা হয়েছে');go('dash');}
   catch(e){alert('এটি সঠিক ব্যাকআপ ফাইল নয়।');}inp.value='';};r.readAsText(f);}
 async function newMonth(){
  if(!confirm('সব মিল, জমা ও খরচ মুছে যাবে (সদস্য থাকবে)। আগে একটা ব্যাকআপ ফাইল নামবে। চালিয়ে যাবেন?'))return;
  if(prompt('নিশ্চিত করতে TONMOY লিখুন')!=='TONMOY'){alert('বাতিল করা হয়েছে');return;}
  await doBackup();await dbClear('meals');await dbClear('deposits');await kvSet('expense',0);await load();toast('নতুন মাস শুরু হয়েছে');go('dash');}
-function doInstall(){if(installEv){installEv.prompt();installEv=null;$('inst').style.display='none';}}
+function doInstall(){if(installEv){installEv.prompt();installEv=null;$('instP').style.display='none';}}
 
-const PAGES={dash:pDash,entry:pEntry,mem:pMem,exp:pExp,rep:pRep,bak:pBak};
+const PAGES={about:pAbout,dash:pDash,entry:pEntry,mem:pMem,exp:pExp,rep:pRep,bak:pBak};
 const INIT={entry:iEntry,mem:iMem,rep:iRep};
 
 (async()=>{
